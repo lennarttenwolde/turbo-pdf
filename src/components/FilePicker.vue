@@ -14,6 +14,10 @@ const props = withDefaults(defineProps<FilePickerProps>(), {
     accept: ".pdf"
 })
 
+defineOptions({
+    inheritAttrs: false
+})
+
 const isDragging = ref(false)
 
 const acceptedMimeTypes = computed(() =>
@@ -47,12 +51,11 @@ function addFiles(newFiles: File[]) {
 
 function onWindowDrop(e: DragEvent) {
     e.preventDefault()
-    onDrop(e)
 }
 
 function onWindowDragOver(e: DragEvent) {
     e.preventDefault()
-    isDragging.value = true
+
 }
 
 
@@ -73,11 +76,13 @@ onUnmounted(() => {
     <input id="file" type="file" :accept="$props.accept" multiple class="hidden" @change="onFileChange" />
 
     <!-- Styled label that triggers the input -->
-    <label for="file"
-        class="cursor-pointer flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-xl transition-colors"
+    <label for="file" v-bind="$attrs"
+        class="cursor-pointer flex flex-col items-center justify-center w-full border-2 border-dashed rounded-xl transition-colors"
         :class="isDragging
-            ? 'border-blue-500 bg-blue-50'
-            : 'border-gray-300 hover:border-blue-500 hover:bg-blue-50'" @dragleave.prevent="isDragging = false">
-        <span class="text-gray-400 text-sm">Drop PDFs here or click to browse</span>
+            ? 'border-white bg-zinc-800'
+            : 'border-zinc-700 hover:border-zinc-400 hover:bg-zinc-800/50'" @dragleave.prevent="isDragging = false"
+        @dragover="isDragging = true" @drop.prevent="onDrop">
+        <span class="text-zinc-400 text-sm">Drop PDFs here or <span class="text-white font-semibold">click to
+                browse</span></span>
     </label>
 </template>
