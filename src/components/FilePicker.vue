@@ -1,0 +1,83 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref, computed } from 'vue'
+
+interface FilePickerProps {
+    accept?: string
+}
+
+const MIME_TYPE_MAP: Record<string, string> = {
+    '.pdf': 'application/pdf',
+}
+const model = defineModel<File[]>({ required: true })
+
+const props = withDefaults(defineProps<FilePickerProps>(), {
+    accept: ".pdf"
+})
+
+const isDragging = ref(false)
+
+const acceptedMimeTypes = computed(() =>
+    props.accept.split(',').map(ext => MIME_TYPE_MAP[ext.trim()]).filter(Boolean)
+)
+function onFileChange(event: Event) {
+    const input = event.target as HTMLInputElement
+    if (!input.files) return
+
+    addFiles(Array.from(input.files))
+}
+
+
+
+function onDrop(event: DragEvent) {
+
+    console.log('Files dropped:', event.dataTransfer?.files)
+    isDragging.value = false
+    const dropped = Array.from(event.dataTransfer?.files ?? [])
+
+
+    const files = dropped.filter(f => acceptedMimeTypes.value.includes(f.type))
+
+    addFiles(files)
+}
+
+function addFiles(newFiles: File[]) {
+    const existing = new Set(model.value.map(f => f.name))
+    model.value = [...model.value, ...newFiles.filter(f => !existing.has(f.name))]
+}
+
+function onWindowDrop(e: DragEvent) {
+    e.preventDefault()
+    onDrop(e)
+}
+
+function onWindowDragOver(e: DragEvent) {
+    e.preventDefault()
+    isDragging.value = true
+}
+
+
+onMounted(() => {
+    window.addEventListener('dragover', onWindowDragOver)
+    window.addEventListener('drop', onWindowDrop)
+})
+
+onUnmounted(() => {
+    window.removeEventListener('dragover', onWindowDragOver)
+    window.removeEventListener('drop', onWindowDrop)
+})
+</script>
+
+<template>
+
+    <!-- Hidden real input -->
+    <input id="file" type="file" :accept="$props.accept" multiple class="hidden" @change="onFileChange" />
+
+    <!-- Styled label that triggers the input -->
+    <label for="file"
+        class="cursor-pointer flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-xl transition-colors"
+        :class="isDragging
+            ? 'border-blue-500 bg-blue-50'
+            : 'border-gray-300 hover:border-blue-500 hover:bg-blue-50'" @dragleave.prevent="isDragging = false">
+        <span class="text-gray-400 text-sm">Drop PDFs here or click to browse</span>
+    </label>
+</template>

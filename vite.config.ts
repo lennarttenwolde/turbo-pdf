@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), VitePWA({
+  plugins: [vue(),
+  VitePWA({
     registerType: 'autoUpdate',
     manifest: {
       short_name: 'TPDF',
@@ -34,6 +36,9 @@ export default defineConfig({
           purpose: 'maskable'
         }
       ]
-    }
-  })],
+    },
+    // workbox: {
+    //   globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+    // }
+  }), tailwindcss()],
 })
