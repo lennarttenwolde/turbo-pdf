@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, computed } from 'vue'
+import { FileWrapper } from '../models/PDFFile';
 
 interface FilePickerProps {
     accept?: string
@@ -8,7 +9,7 @@ interface FilePickerProps {
 const MIME_TYPE_MAP: Record<string, string> = {
     '.pdf': 'application/pdf',
 }
-const model = defineModel<File[]>({ required: true })
+const model = defineModel<FileWrapper[]>({ required: true })
 
 const props = withDefaults(defineProps<FilePickerProps>(), {
     accept: ".pdf"
@@ -46,7 +47,7 @@ function onDrop(event: DragEvent) {
 
 function addFiles(newFiles: File[]) {
     const existing = new Set(model.value.map(f => f.name))
-    model.value = [...model.value, ...newFiles.filter(f => !existing.has(f.name))]
+    model.value = [...model.value, ...newFiles.filter(f => !existing.has(f.name)).map(f => new FileWrapper(f))]
 }
 
 function onWindowDrop(e: DragEvent) {

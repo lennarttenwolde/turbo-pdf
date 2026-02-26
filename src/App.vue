@@ -3,8 +3,9 @@
 import { ref } from 'vue'
 import FilePicker from './components/FilePicker.vue'
 import FileList from './components/FileList.vue';
+import { FileWrapper } from './models/PDFFile';
 
-const files = ref<File[]>([])
+const files = ref<FileWrapper[]>([])
 
 function removeFile(index: number) {
   files.value.splice(index, 1)
