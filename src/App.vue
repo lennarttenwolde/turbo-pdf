@@ -116,6 +116,7 @@ onUnmounted(() => {
       <div class="mt-4 flex items-center gap-1.5 text-xs text-zinc-500">
         <span>Save document as</span>
         <input v-model="filename" :placeholder="DEFAULT_FILENAME" name="filename"
+          :size="Math.min(filename?.length || DEFAULT_FILENAME.length, 40)"
           class="bg-transparent border-b border-zinc-700 text-zinc-400 focus:outline-none focus:border-zinc-400 min-w-32 px-0.5" />
         <span>.pdf</span>
       </div>
