@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import FilePicker from './components/FilePicker.vue'
 import FileList from './components/FileList.vue'
 import PreviewModal from './components/PreviewModal.vue'
 import { FileWrapper } from './models/PDFFile'
 import { PDFDocument } from 'pdf-lib'
 
-const MERGED_FILENAME = 'TURBO_PDF.pdf'
+const DEFAULT_FILENAME = 'turbo_merged'
 
 const files = ref<FileWrapper[]>([])
 const status = ref<'idle' | 'previewing' | 'merging'>('idle')
 const previewUrl = ref<string>()
 const previewOpen = ref(false)
+
+const filename = ref()
 
 watch(files, () => {
   if (previewUrl.value) {
@@ -19,6 +21,14 @@ watch(files, () => {
     previewUrl.value = undefined
   }
 }, { deep: true })
+
+const safeFilename = computed(() => {
+  if (!filename.value) return `${DEFAULT_FILENAME}.pdf`
+
+  const cleanFilename = filename.value.trim().replace(/[^a-zA-Z0-9_\-\s]/g, '') || `${DEFAULT_FILENAME}.pdf`
+  return `${cleanFilename}.pdf`
+}
+)
 
 async function mergeToBlob(): Promise<Blob> {
   const merged = await PDFDocument.create()
@@ -60,11 +70,11 @@ async function merge() {
     status.value = 'merging'
 
     if (previewUrl.value) {
-      triggerDownload(previewUrl.value, MERGED_FILENAME)
+      triggerDownload(previewUrl.value, safeFilename.value)
     } else {
       const blob = await mergeToBlob()
       previewUrl.value = URL.createObjectURL(blob)
-      triggerDownload(previewUrl.value, MERGED_FILENAME)
+      triggerDownload(previewUrl.value, safeFilename.value)
     }
 
   } catch (e) {
@@ -103,6 +113,13 @@ onUnmounted(() => {
 
       <FileList v-if="files.length > 0" v-model="files" class="mt-4 space-y-2" />
 
+      <div class="mt-4 flex items-center gap-1.5 text-xs text-zinc-500">
+        <span>Save document as</span>
+        <input v-model="filename" :placeholder="DEFAULT_FILENAME" name="filename"
+          class="bg-transparent border-b border-zinc-700 text-zinc-400 focus:outline-none focus:border-zinc-400 min-w-32 px-0.5" />
+        <span>.pdf</span>
+      </div>
+
       <div class="mt-6 flex gap-3">
         <button :disabled="status !== 'idle' || files.length < 2"
           class="flex-1 py-3 px-4 bg-zinc-800 text-white font-bold rounded-xl hover:bg-zinc-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
@@ -119,6 +136,6 @@ onUnmounted(() => {
     </section>
   </main>
 
-  <PreviewModal v-if="previewOpen && previewUrl" :url="previewUrl" :filename="MERGED_FILENAME" @close="closePreview"
-    @download="triggerDownload(previewUrl, MERGED_FILENAME)" />
+  <PreviewModal v-if="previewOpen && previewUrl" :url="previewUrl" v-model:filename="filename" @close="closePreview"
+    @download="triggerDownload(previewUrl, safeFilename)" />
 </template>

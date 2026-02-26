@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { X, Download } from 'lucide-vue-next'
-import { onUnmounted, onMounted } from 'vue';
+import { onUnmounted, onMounted, ref } from 'vue';
+
+const DEFAULT_FILENAME = 'turbo_merged'
+
+const filename = defineModel<string>("filename", { required: true })
+
+const editing = ref(false)
 
 const props = defineProps<{
     url: string
-    filename?: string
 }>()
 
 const emit = defineEmits<{
@@ -29,8 +34,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <Teleport to="body">
         <div class="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex flex-col">
             <div class="flex items-center justify-between px-4 py-3 bg-zinc-900 border-b border-zinc-800 shrink-0">
-                <span class="text-sm text-zinc-400 font-medium tracking-wide">
-                    {{ filename ?? 'merged.pdf' }}
+                <div class="flex flex-row text-zinc-400" v-if="editing">
+                    <input v-model="filename" :placeholder="DEFAULT_FILENAME" name="filename"
+                        @focusout="editing = false" @keydown.enter="editing = false"
+                        :size="Math.min(filename?.length || DEFAULT_FILENAME.length, 40)"
+                        class="bg-transparent focus:outline-none focus:border-b focus:border-zinc-400 min-w-32 px-0.5" />
+                    <span>.pdf</span>
+                </div>
+                <span class="text-sm text-zinc-400 font-medium tracking-wide" v-else @click.stop="editing = true">
+                    {{ `${filename}.pdf` }}
                 </span>
                 <div class="flex items-center gap-2">
                     <button
